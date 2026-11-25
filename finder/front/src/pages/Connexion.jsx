@@ -29,9 +29,9 @@ const champClasse =
 const boutonClasse =
     "inline-flex w-full items-center justify-center rounded-md bg-[#C86D51] px-5 py-2.5 text-sm font-medium text-[#2B2A29] shadow-sm transition-colors hover:bg-[#d98163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE5DC] disabled:opacity-60";
 
-export default function Connexion() {
+export default function Connexion({ onLogin }) {
     const [email, setEmail] = useState("");
-    const [motDePasse, setMotDePasse] = useState("");
+    const [motDePasseClaire, setMotDePasse] = useState("");
     const [chargement, setChargement] = useState(false);
     const [erreur, setErreur] = useState(null);
     const navigate = useNavigate();
@@ -40,25 +40,26 @@ export default function Connexion() {
         e.preventDefault();
         setErreur(null);
         setChargement(true);
-
+    
         try {
             const reponse = await fetch(`${API}/auth/login`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ email, motDePasse }),
+                body: JSON.stringify({ email, motDePasseClaire }),
             });
 
             if (!reponse.ok) {
                 if (reponse.status === 400 || reponse.status === 401) {
                     setErreur("Email ou mot de passe incorrect.");
                 } else {
-                    setErreur("Service indisponible, réessayez plus tard.");
+                    setErreur("Service indisponible, réessayez plus tard svp.");
                 }
                 return;
             }
 
             const { token } = await reponse.json();
             setJeton(token);
+            onLogin();
             navigate("/recherche");
         } catch {
             setErreur("Service indisponible, réessayez plus tard.");
@@ -84,7 +85,7 @@ export default function Connexion() {
                         <label htmlFor="motDePasse" className={labelClasse}>Mot de passe</label>
                         <input
                             type="password" id="motDePasse" name="motDePasse" required autoComplete="current-password"
-                            value={motDePasse} onChange={e => setMotDePasse(e.target.value)}
+                            value={motDePasseClaire} onChange={e => setMotDePasse(e.target.value)}
                             className={champClasse}
                         />
                     </div>
