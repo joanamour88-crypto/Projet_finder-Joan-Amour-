@@ -57,8 +57,13 @@ export default function Connexion({ onLogin }) {
                 return;
             }
 
-            const { token } = await reponse.json();
+            const donnee = await reponse.json();
+            const { token, nom, prenom } = donnee
+
             setJeton(token);
+            localStorage.setItem("nom", nom)
+            localStorage.setItem("prenom", prenom)
+
             onLogin();
             navigate("/recherche");
         } catch {

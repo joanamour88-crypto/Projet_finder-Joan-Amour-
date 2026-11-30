@@ -1,4 +1,5 @@
 import { useState } from "react";
+import NomPrenom from "./composants/NomPrenom.jsx";
 import FicheHotel from './composants/FicheHotel.jsx';
 import ListeChambre from './composants/ListeChambre.jsx';
 import DetailChambre from './composants/DetailChambre.jsx';
@@ -25,6 +26,14 @@ const boutonClasse = ({ isActive }) =>
       : "border-[#C86D51] text-[#F7F4EF] hover:bg-[#C86D51] hover:text-[#2B2A29]"
   }`;
 
+function liretoken(token){
+  const payload = token.split(".")[1];
+  const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+  return JSON.parse(json);
+}
+
+
+
 function BarreNav({ connecte, onLogout }) {
   const navigate = useNavigate();
 
@@ -47,11 +56,15 @@ function BarreNav({ connecte, onLogout }) {
 
         <div className="ml-auto flex items-center gap-2">
           {connecte ? (
-            <button onClick={deconnexion} className={boutonClasse({ isActive: false })}>
-              Déconnexion
-            </button>
+            <div className="ml-auto flex items-center gap-2">
+              <NomPrenom></NomPrenom>
+              <button onClick={deconnexion} className={boutonClasse({ isActive: false })}>
+                Déconnexion
+              </button>
+            </div>
           ) : (
             <>
+
               <NavLink to="/connexion" className={lienClasse}>Connexion</NavLink>
               <NavLink to="/inscription" className={boutonClasse}>Inscription</NavLink>
             </>
