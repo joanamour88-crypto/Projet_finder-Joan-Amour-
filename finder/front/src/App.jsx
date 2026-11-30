@@ -26,18 +26,13 @@ const boutonClasse = ({ isActive }) =>
       : "border-[#C86D51] text-[#F7F4EF] hover:bg-[#C86D51] hover:text-[#2B2A29]"
   }`;
 
-function liretoken(token){
-  const payload = token.split(".")[1];
-  const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
-  return JSON.parse(json);
-}
-
 
 
 function BarreNav({ connecte, onLogout }) {
   const navigate = useNavigate();
 
   function deconnexion() {
+    localStorage.clear();
     supprimerJeton();
     onLogout();
     navigate("/");
@@ -57,7 +52,7 @@ function BarreNav({ connecte, onLogout }) {
         <div className="ml-auto flex items-center gap-2">
           {connecte ? (
             <div className="ml-auto flex items-center gap-2">
-              <NomPrenom></NomPrenom>
+              <NomPrenom className="text-[#F7F4EF]" />
               <button onClick={deconnexion} className={boutonClasse({ isActive: false })}>
                 Déconnexion
               </button>

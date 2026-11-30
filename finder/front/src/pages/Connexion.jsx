@@ -1,22 +1,3 @@
-// import { useEffect, useState } from "react";
-// import { API } from "../config.js";
-
-// const reponse = await fetch(`${API}/auth/login`, {
-//     method:'POST',
-//     headers: { 'Content-Type' : 'application/json' },
-//     body: JSON.stringify({ email, motDePasse }),
-// });
-// const { token } = await reponse.json();
-// setJeton(token);
-
-// const emprunts = await fetch(`${API}/emprunt/mine`, {
-//     headers: { Authorization: `Bearer ${jeton()}`},
-// });
-
-// export default function Connexion() {
-
-// }
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API } from "../config.js";
