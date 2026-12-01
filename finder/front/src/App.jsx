@@ -5,7 +5,7 @@ import ListeChambre from './composants/ListeChambre.jsx';
 import DetailChambre from './composants/DetailChambre.jsx';
 import Accueil from './pages/Accueil.jsx';
 import Connexion from './pages/Connexion.jsx';
-// import Inscription from './pages/Inscription';
+import Inscription from './pages/Inscription';
 // import MesReservations from './pages/MesReservations.jsx';
 import Recherche from './pages/Recherche.jsx';
 // import RouteProtegee from './RoutesProtegee.jsx'
@@ -78,6 +78,7 @@ export default function App() {
       <BarreNav connecte={connecte} onLogout={() => setConnecte(false)} />
       <Routes>
         <Route path="/" element={<Accueil />} />
+        <Route path="/inscription" element={<Inscription />} />
         <Route path="/connexion" element={<Connexion onLogin={() => setConnecte(true)} />} />
         <Route path="/recherche" element={<Recherche />} />
         <Route path="*" element={<p>Page Introuvable</p>} />
