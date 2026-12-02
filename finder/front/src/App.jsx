@@ -8,6 +8,7 @@ import Connexion from './pages/Connexion.jsx';
 import Inscription from './pages/Inscription';
 import MesReservations from './pages/MesReservations.jsx';
 import Recherche from './pages/Recherche.jsx';
+import Reservation from './pages/Reservation.jsx'
 // import RouteProtegee from './RoutesProtegee.jsx'
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
 import { getJeton, supprimerJeton } from "./auth.js"
@@ -84,6 +85,7 @@ export default function App() {
         <Route path="/connexion" element={<Connexion onLogin={() => setConnecte(true)} />} />
         <Route path="/recherche" element={<Recherche />} />
         <Route path="/mesReservations" element={<MesReservations/>} />
+        <Route path="/reservation/:chambreId" element={<Reservation />} />
         <Route path="*" element={<p>Page Introuvable</p>} />
       </Routes>
     </BrowserRouter>

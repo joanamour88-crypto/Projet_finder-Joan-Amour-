@@ -27,7 +27,7 @@ router.get('/mine', authentification, async (req, res) => {
     try{
         const reservations = await prisma.reservations.findMany({
             where: { voyageurId: req.user.id },
-            include: { chambre: { select: { numero: true } } }
+            include: { chambre: { select: { numero: true, capacite: true } } }
         });
         res.json(reservations)
     }
