@@ -6,7 +6,7 @@ import DetailChambre from './composants/DetailChambre.jsx';
 import Accueil from './pages/Accueil.jsx';
 import Connexion from './pages/Connexion.jsx';
 import Inscription from './pages/Inscription';
-// import MesReservations from './pages/MesReservations.jsx';
+import MesReservations from './pages/MesReservations.jsx';
 import Recherche from './pages/Recherche.jsx';
 // import RouteProtegee from './RoutesProtegee.jsx'
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
@@ -26,10 +26,12 @@ const boutonClasse = ({ isActive }) =>
       : "border-[#C86D51] text-[#F7F4EF] hover:bg-[#C86D51] hover:text-[#2B2A29]"
   }`;
 
-
+  
 
 function BarreNav({ connecte, onLogout }) {
   const navigate = useNavigate();
+  const nom = localStorage.getItem("nom");
+  const prenom = localStorage.getItem("prenom"); 
 
   function deconnexion() {
     localStorage.clear();
@@ -47,19 +49,19 @@ function BarreNav({ connecte, onLogout }) {
 
         <NavLink to="/" end className={lienClasse}>Accueil</NavLink>
         <NavLink to="/recherche" className={lienClasse}>Rechercher</NavLink>
-        <NavLink to="/mes-reservations" className={lienClasse}>Mes réservations</NavLink>
+        <NavLink to="/mesReservations" className={lienClasse}>Mes réservations</NavLink>
 
         <div className="ml-auto flex items-center gap-2">
           {connecte ? (
             <div className="ml-auto flex items-center gap-2">
-              <NomPrenom className="text-[#F7F4EF]" />
+              {/* <NomPrenom className="text-[#F7F4EF]" /> */}
+              <h3 className="text-[#F7F4EF]" >{ nom } { prenom } </h3>
               <button onClick={deconnexion} className={boutonClasse({ isActive: false })}>
                 Déconnexion
               </button>
             </div>
           ) : (
             <>
-
               <NavLink to="/connexion" className={lienClasse}>Connexion</NavLink>
               <NavLink to="/inscription" className={boutonClasse}>Inscription</NavLink>
             </>
@@ -81,41 +83,9 @@ export default function App() {
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/connexion" element={<Connexion onLogin={() => setConnecte(true)} />} />
         <Route path="/recherche" element={<Recherche />} />
+        <Route path="/mesReservations" element={<MesReservations/>} />
         <Route path="*" element={<p>Page Introuvable</p>} />
       </Routes>
     </BrowserRouter>
   );
 }
-// export default function App() {
-
-//   return (
-//     <BrowserRouter>
-//       <nav className="border-b border-[#7A8B7A]/40 bg-[#2B2A29]">
-//         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-1 px-6 py-3">
-//           <Link to="/" className="mr-4 flex items-center">
-//             <img src="/logo-finder-f-clair.svg" alt="Finder" className="h-9" />
-//           </Link>
-
-//           <NavLink to="/" end className={lienClasse}>Accueil</NavLink>
-//           <NavLink to="/recherche" className={lienClasse}>Rechercher</NavLink>
-//           <NavLink to="/mes-reservations" className={lienClasse}>Mes réservations</NavLink>
-
-//           <div className="ml-auto flex items-center gap-2">
-//             <NavLink to="/connexion" className={lienClasse}>Connexion</NavLink>
-//             <NavLink to="/inscription" className={boutonClasse}>Inscription</NavLink>
-//           </div>
-//         </div>
-//       </nav>
-//       <Routes>
-//         <Route path="/" element={<Accueil />}/>
-//         <Route path="/connexion" element={<Connexion />}/>
-//         {/* <Route path="/inscription" element={<Inscription />}/> */}
-//         <Route path="/recherche" element={<Recherche />}/>
-//         {/* <Route path="/reserve/:id" element={<RouteProtegee><Reserver /></RouteProtegee>}/> 
-//         <Route path="/mes-reservations" element={<RouteProtegee><MesReservations /></RouteProtegee>}/> */}
-//         <Route path="*" element={<p>Page Introuvable</p>}/>
-//       </Routes>
-//     </BrowserRouter>
-//   );
-// }
-

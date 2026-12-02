@@ -18,12 +18,12 @@ export default function Inscription() {
     const [erreur, setErreur] = useState(null);
     const navigate = useNavigate();
 
-    //////////////////////////////// verification email ////////////////////////////
+    //////////////////////////////// ↓ verification email ↓ ////////////////////////////
     const [touche, setTouche] = useState(false);
     const emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     const afficherErreur = touche && !emailValide;
 
-    //////////////////////////////// longueur mot de passe ////////////////////////////
+    //////////////////////////////// ↓ longueur mot de passe ↓ ////////////////////////////
     const [toucheMdp, setToucheMdp] = useState(false);
     const long_min = 8;
     const mdpValide = motDePasseClaire.length >= long_min;

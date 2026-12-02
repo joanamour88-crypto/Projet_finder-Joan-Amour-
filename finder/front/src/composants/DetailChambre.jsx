@@ -2,7 +2,6 @@ export default function DetailChambre({ chambre, onFermer }) {
   return (
     <aside className="w-72 rounded-lg border border-slate-200 bg-white p-6 shadow-md">
       <h2 className="mb-3 text-2xl font-bold">Chambre {chambre.numero}</h2>
-      <h3 className="mb-3 text-2xl font-bold">Chambre {chambre.numero}</h3>
       <p className="text-slate-600">Catégorie : {chambre.categorie}</p>
       <p className="text-slate-600">Capacité : {chambre.capacite} personnes</p>
       <p className="text-slate-600">Description : {chambre.description}</p>
