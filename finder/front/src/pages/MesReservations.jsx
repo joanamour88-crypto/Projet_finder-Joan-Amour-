@@ -13,8 +13,17 @@ export default function MesReservations() {
     const [mesReservation, setmesReservations] = useState("");
     const [chargement, setChargement] = useState(false);
     const [erreur, setErreur] = useState(null);
+    const [version, setVersion] = useState(0);
 
     const navigate = useNavigate();
+
+    ///////////////////////// ↓ permet de formater la date en dd-mm-YYYY ↓ //////////////////
+    const formatDate = (date) => {
+        if (!date) return "";
+        const [annee, mois, jour] = date.slice(0, 10).split("-");
+        return `${jour}-${mois}-${annee}`;
+    };
+    ///////////////////////// ↑ ---------------------------------------- ↑ //////////////////
 
     useEffect(() => {
         async function charger() {
@@ -47,70 +56,98 @@ export default function MesReservations() {
                 setChargement(false);
             }
         }
-            charger();
-        }, [navigate]);
-        if (chargement) {
-        return <p className="p-6 text-[#2B2A29]">Chargement...</p>;
+        charger();
+
+        
+    }, [navigate]);
+
+    async function annulerReservation(id) {
+        if (!window.confirm("Voulez-vous vraiment annuler cette réservation ?")) {
+            return;
         }
 
-        if (erreur) {
-            return <p className="p-6 text-[#C86D51]">{erreur}</p>;
+        const jeton = getJeton();
+
+        if (!jeton) {
+            navigate("/connexion");
+            return;
         }
 
-        return (
-            <main className="mx-auto max-w-3xl bg-[#F7F4EF] p-6">
-                <h1 className="mb-6 text-2xl font-semibold text-[#2B2A29]">
-                    Mes réservations
-                </h1>
+        try {
+            const reponse = await fetch(`${API}/reservations/${id}`, {
+                method: "DELETE",
+                headers: { Authorization: `Bearer ${jeton}` },
+            });
 
-                {mesReservation.length === 0 ? (
-                    <p className="text-[#2B2A29]">
-                        Vous n'avez aucune réservation.{" "}
-                        <Link to="/recherche" className="text-[#C86D51] underline">
-                            Découvrir les chambres
-                        </Link>
-                    </p>
-                ) : (
-                    <ul className="space-y-4">
-                        {mesReservation.map((r) => (
-                            <li key={r.id} className={carteClasse}>
-                                <div className="flex items-start justify-between">
-                                    <h2 className="text-lg font-medium text-[#2B2A29]">
-                                        Chambre {r.chambre?.numero ?? r.chambreId}
-                                    </h2>
-                                    <span className={statutClasse}>{r.statut}</span>
-                                </div>
-                                <p className="mt-2 text-sm text-[#2B2A29]">
-                                    Du {r.dateArrivee} au {r.dateDepart}
-                                </p>
-                                <p className="text-sm text-[#2B2A29]">
-                                    {r.nbPersonnes} personne(s)
-                                </p>
-                                {r.demandeSpeciale && (
-                                    <p className="mt-2 text-sm italic text-[#2B2A29]">
-                                        Demande : {r.demandeSpeciale}
-                                    </p>
-                                )}
-                            </li>
-                        ))}
-                    </ul>
-                )}
-            </main>
-        );
+            if (reponse.status === 401) {
+                supprimerJeton();
+                navigate("/connexion");
+                return;
+            }
+
+            if (!reponse.ok) {
+                throw new Error("Impossible d'annuler la réservation.");
+            }
+
+            // retire la réservation de la liste affichée
+            setmesReservations((liste) => liste.filter((r) => r.id !== id));
+        } catch (e) {
+            window.alert(e.message || "Service indisponible, réessayez plus tard.");
+        }
     }
-    // async function mesreservations(e){
-    //     e.preventDefault();
-    //     setErreur(null);
-    //     setChargement(true);
 
-    //     try {
-    //         const reponse = await fetch(`${API}/reservations/`, {
-    //             method: "GET",
-    //             headers: { "Content-Type": "application/json", Authorization: `Bearer ${ getJeton }`},
-    //         })
-    //     }catch {
-    //         setErreur("Service indisponible, réessayez plus tard.");
-    //     } finally {
-    //         setChargement(false);
-    //     }
-    // }
+    if (chargement) {
+    return <p className="p-6 text-[#2B2A29]">Chargement...</p>;
+    }
+
+    if (erreur) {
+        return <p className="p-6 text-[#C86D51]">{erreur}</p>;
+    }
+
+    return (
+        <main className="mx-auto max-w-3xl bg-[#F7F4EF] p-6">
+            <h1 className="mb-6 text-2xl font-semibold text-[#2B2A29]">
+                Mes réservations
+            </h1>
+
+            {mesReservation.length === 0 ? (
+                <p className="text-[#2B2A29]">
+                    Vous n'avez aucune réservation.{" "}
+                    <Link to="/recherche" className="text-[#C86D51] underline">
+                        Découvrir les chambres
+                    </Link>
+                </p>
+            ) : (
+                <ul className="space-y-4">
+                    {mesReservation.map((r) => (
+                        <li key={r.id} className={carteClasse}>
+                            <div className="flex items-start justify-between">
+                                <h2 className="text-lg font-medium text-[#2B2A29]">
+                                    Chambre {r.chambre?.numero ?? r.chambreId}
+                                </h2>
+                                <span className={statutClasse}>{r.statut}</span>
+                            </div>
+                            <p className="mt-2 text-sm text-[#2B2A29]">
+                                Du {formatDate(r.dateArrivee)} au {formatDate(r.dateDepart)}
+                            </p>
+                            <p className="text-sm text-[#2B2A29]">
+                                {r.nbPersonnes} personne(s)
+                            </p>
+                            {r.demandeSpeciale && (
+                                <p className="mt-2 text-sm italic text-[#2B2A29]">
+                                    Demande : {r.demandeSpeciale}
+                                </p>
+                            )}
+
+                            <button type="button" onClick={() => annulerReservation(r.id)} className="mt-4 rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+                                Annuler la réservation 
+                            </button>
+
+                            
+                        </li>
+                    ))}
+                </ul>
+            )}
+        </main>
+    );
+}

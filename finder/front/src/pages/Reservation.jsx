@@ -66,7 +66,7 @@ export default function Reservation() {
                 return;
             }
 
-            navigate("/mes-reservations");
+            navigate("/mesReservations");
         } catch {
             setErreur("Service indisponible, réessayez plus tard.");
         } finally {
