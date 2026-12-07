@@ -1,4 +1,12 @@
-export default function ListeChambre({ chambres, onChoix, selectionId }) {
+import type { Chambre } from "../types";
+
+type ListeChambreProps = {
+    chambres: Chambre[];
+    onChoix: (chambre: Chambre) => void;
+    selectionId: number;
+};
+
+export default function ListeChambre({ chambres, onChoix, selectionId }: ListeChambreProps) {
     if (chambres.length === 0) {
         return <p className="text-slate-500 italic">Aucune chambre disponible.</p>;
     }

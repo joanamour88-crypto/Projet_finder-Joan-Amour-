@@ -1,6 +1,13 @@
 import { Link } from 'react-router-dom';
+import type { Chambre } from "../types";
 
-export default function DetailChambre({ chambre, onFermer }) {
+export default function DetailChambre({
+  chambre,
+  onFermer,
+}: {
+  chambre: Chambre;
+  onFermer: () => void;
+}) {
   return (
     <aside className="w-72 rounded-lg border border-slate-200 bg-white p-6 shadow-md">
       <h2 className="mb-3 text-2xl font-bold">Chambre {chambre.numero}</h2>

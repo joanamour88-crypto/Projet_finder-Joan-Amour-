@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../config.js";
 import { getJeton, supprimerJeton } from "../auth.js";
@@ -10,6 +10,18 @@ const champClasse =
 const boutonClasse =
     "inline-flex w-full items-center justify-center rounded-md bg-[#C86D51] px-5 py-2.5 text-sm font-medium text-[#2B2A29] shadow-sm transition-colors hover:bg-[#d98163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE5DC] disabled:opacity-60";
 
+interface Reservation {
+    chambreId: number;
+    dateArrivee: string;
+    dateDepart: string;
+    nbPersonnes: number;
+    demandeSpeciale?: string;
+}
+
+interface ReservationResponse {
+    erreur?: string;
+}
+
 export default function Reservation() {
     const { chambreId,  } = useParams(); // route : /reservation/:chambreId
     const navigate = useNavigate();
@@ -19,9 +31,9 @@ export default function Reservation() {
     const [nbPersonnes, setNbPersonnes] = useState(1);
     const [demandeSpeciale, setDemandeSpeciale] = useState("");
     const [chargement, setChargement] = useState(false);
-    const [erreur, setErreur] = useState(null);
+    const [erreur, setErreur] = useState<string | null>(null);
 
-    async function reserver(e) {
+    async function reserver(e: FormEvent<HTMLFormElement>): Promise<void> {
         e.preventDefault();
         setErreur(null);
 
@@ -50,7 +62,7 @@ export default function Reservation() {
                     dateDepart,
                     nbPersonnes: Number(nbPersonnes),
                     demandeSpeciale: demandeSpeciale || undefined,
-                }),
+                } as Reservation),
             });
 
             if (reponse.status === 401) {
@@ -59,7 +71,7 @@ export default function Reservation() {
                 return;
             }
 
-            const donnees = await reponse.json();
+            const donnees: ReservationResponse = await reponse.json();
 
             if (!reponse.ok) {
                 setErreur(donnees.erreur || "Réservation impossible.");
@@ -87,6 +99,7 @@ export default function Reservation() {
                         id="dateArrivee"
                         type="date"
                         required
+                        min={new Date().toLocaleDateString("sv-SE")}
                         value={dateArrivee}
                         onChange={(e) => setDateArrivee(e.target.value)}
                         className={champClasse}
@@ -114,7 +127,7 @@ export default function Reservation() {
                         min="1"
                         required
                         value={nbPersonnes}
-                        onChange={(e) => setNbPersonnes(e.target.value)}
+                        onChange={(e) => setNbPersonnes(Number(e.target.value))}
                         className={champClasse}
                     />
                 </div>
@@ -125,7 +138,7 @@ export default function Reservation() {
                     </label>
                     <textarea
                         id="demandeSpeciale"
-                        rows="3"
+                        rows={3}
                         value={demandeSpeciale}
                         onChange={(e) => setDemandeSpeciale(e.target.value)}
                         className={champClasse}

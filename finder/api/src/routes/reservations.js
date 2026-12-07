@@ -5,6 +5,20 @@ import {schemaReservation } from '../schemas.js';
 
 const router = Router();
 
+
+////////////////////////////////////////////// Fonction d'autorisation de transition /////////////////////////////////////////////////////////////////
+
+const TRANSITIONS_AUTORISEES = {
+    en_attente: ["confirmee", "annulee", "refusee"],
+    confirmee: ["annulee"],
+    annulee: ["en_attente"],
+    refusee: [],
+};
+
+function transitionValide(statutActuel, statutVoulu) {
+    return (TRANSITIONS_AUTORISEES[statutActuel] || []).includes(statutVoulu);
+};
+
 ////////////////////////////////////////////// Reservations  ////////////////////////////////////////////////////////////////////////////////////////
 
 //-↓- Get -↓-//

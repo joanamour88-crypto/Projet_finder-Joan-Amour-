@@ -38,19 +38,4 @@ app.use('/docs', swaggerUi.serve, swaggerUi.setup(spec));
 app.get('/', (req, res) => {
     res.json({ message: 'API en ligne' });
 });
-
-
-////////////////////////////////////////////// Fonction d'autorisation de transition /////////////////////////////////////////////////////////////////
-
-const TRANSITIONS_AUTORISEES = {
-    en_attente: ["confirmee", "annulee", "refusee"],
-    confirmee: ["annulee"],
-    annulee: ["en_attente"],
-    refusee: [],
-};
-
-function transitionValide(statutActuel, statutVoulu) {
-    return (TRANSITIONS_AUTORISEES[statutActuel] || []).includes(statutVoulu);
-};
-
 export default app;

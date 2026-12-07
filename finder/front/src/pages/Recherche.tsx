@@ -1,18 +1,28 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { API } from "../config.js";
 import ListeChambre from "../composants/ListeChambre.jsx";
 import FicheHotel from "../composants/FicheHotel.jsx";
 import DetailChambre from "../composants/DetailChambre.jsx";
+import type { Chambre } from "../types";
+
+interface CriteresRecherche {
+    hotel: string;
+    date_debut: string;
+    date_fin: string;
+    capacite: string;
+    prix_max: string;
+    categorie: string;
+}
 
 export default function Recherche() {
-    const [recherche, setRecherche] = useState({hotel: '', date_debut: '', date_fin: '', capacite: '', prix_max: '', categorie: ''});
-    const [chambres, setChambres] = useState([]);
+    const [recherche, setRecherche] = useState<CriteresRecherche>({hotel: '', date_debut: '', date_fin: '', capacite: '', prix_max: '', categorie: ''});
+    const [chambres, setChambres] = useState<Chambre[]>([]);
     const [hotel, setHotel] = useState(null);
-    const [valides, setValides] = useState({});
+    const [valides, setValides] = useState<CriteresRecherche>({hotel: '', date_debut: '', date_fin: '', capacite: '', prix_max: '', categorie: ''});
     const [version, setVersion] = useState(0);
     const [chargement, setChargement] = useState(true);
-    const [erreur, setErreur] = useState(null);
-    const [selection, setSelection] = useState(null);
+    const [erreur, setErreur] = useState<string | null>(null);
+    const [selection, setSelection] = useState<Chambre | null>(null);
 
     // Palette : Lin #F7F4EF, Crème #EBE5DC, Charbon #2B2A29, Terracotta #C86D51, Vert sauge #7A8B7A
     const labelClasse = "block text-sm font-medium text-[#2B2A29]";
@@ -53,11 +63,11 @@ export default function Recherche() {
         return () => {annule = true;};
     }, [valides, version]);
 
-    function changerRecherche(e) {
+    function changerRecherche(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         setRecherche({ ...recherche, [e.target.name]: e.target.value });
     }
 
-    function rechercher(e){
+    function rechercher(e: FormEvent<HTMLFormElement>){
         e.preventDefault();
         setChargement(true);
         setSelection(null);
@@ -110,7 +120,7 @@ export default function Recherche() {
             {erreur && <p role="alert" className="mt-4 text-red-700">{erreur}</p>}
             {!chargement && !erreur && hotel && <FicheHotel hotel={hotel} />}
             {!chargement && !erreur && (
-                <ListeChambre chambres={chambres} onChoix={setSelection} selectionId={selection?.id} />
+                <ListeChambre chambres={chambres} onChoix={chambre => setSelection(chambre as Chambre)} selectionId={selection?.id ?? 0} />
             )}
             {selection && (<DetailChambre chambre={selection} onFermer={() => setSelection(null)} />)}
         </div>

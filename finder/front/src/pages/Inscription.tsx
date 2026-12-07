@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API } from "../config.js";
 
@@ -10,26 +10,26 @@ const boutonClasse =
     "inline-flex w-full items-center justify-center rounded-md bg-[#C86D51] px-5 py-2.5 text-sm font-medium text-[#2B2A29] shadow-sm transition-colors hover:bg-[#d98163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE5DC] disabled:opacity-60";
 
 export default function Inscription() {
-    const [nom, setNom] = useState("");
-    const [prenom, setPrenom] = useState("");
-    const [email, setEmail] = useState("");
-    const [motDePasseClaire, setMotDePasse] = useState("");
-    const [chargement, setChargement] = useState(false);
-    const [erreur, setErreur] = useState(null);
+    const [nom, setNom] = useState<string>("");
+    const [prenom, setPrenom] = useState<string>("");
+    const [email, setEmail] = useState<string>("");
+    const [motDePasseClaire, setMotDePasse] = useState<string>("");
+    const [chargement, setChargement] = useState<boolean>(false);
+    const [erreur, setErreur] = useState<string | null>(null);
     const navigate = useNavigate();
 
     //////////////////////////////// ↓ verification email ↓ ////////////////////////////
-    const [touche, setTouche] = useState(false);
+    const [touche, setTouche] = useState<boolean>(false);
     const emailValide = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
     const afficherErreur = touche && !emailValide;
 
     //////////////////////////////// ↓ longueur mot de passe ↓ ////////////////////////////
-    const [toucheMdp, setToucheMdp] = useState(false);
+    const [toucheMdp, setToucheMdp] = useState<boolean>(false);
     const long_min = 8;
     const mdpValide = motDePasseClaire.length >= long_min;
     const afficherErreurMdp = toucheMdp && !mdpValide;
 
-    async function inscrire(e) {
+    async function inscrire(e: FormEvent<HTMLFormElement>): Promise<void> {
         e.preventDefault();
         setErreur(null);
         setChargement(true);
@@ -46,7 +46,7 @@ export default function Inscription() {
             }
 
             navigate("/connexion");
-        } catch (erreur) {
+        } catch (erreur: any) {
             setErreur(erreur.message);
         } finally {
             setChargement(false);

@@ -1,4 +1,6 @@
-export default function FicheHotel({ hotel }) {
+import type { Hotel } from "../types";
+
+export default function FicheHotel({ hotel }: { hotel: Hotel }) {
     return (
         <article className="max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white p-6 shadow-md mb-[10px]">
             <div className="flex items-start justify-between gap-4">

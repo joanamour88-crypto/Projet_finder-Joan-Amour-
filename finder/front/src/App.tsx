@@ -13,14 +13,14 @@ import Reservation from './pages/Reservation.jsx'
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
 import { getJeton, supprimerJeton } from "./auth.js"
 
-const lienClasse = ({ isActive }) =>
+const lienClasse = ({ isActive }: { isActive: boolean }) =>
   `relative rounded-md px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] ${
     isActive
       ? "text-[#F7F4EF] after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded after:bg-[#C86D51]"
       : "text-[#EBE5DC]/70 hover:text-[#F7F4EF]"
   }`;
 
-const boutonClasse = ({ isActive }) =>
+const boutonClasse = ({ isActive }: { isActive: boolean }) =>
   `rounded-md border px-3 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] ${
     isActive
       ? "border-[#C86D51] bg-[#C86D51] text-[#2B2A29]"
@@ -29,7 +29,7 @@ const boutonClasse = ({ isActive }) =>
 
   
 
-function BarreNav({ connecte, onLogout }) {
+function BarreNav({ connecte, onLogout }: { connecte: boolean; onLogout: () => void }) {
   const navigate = useNavigate();
   const nom = localStorage.getItem("nom");
   const prenom = localStorage.getItem("prenom"); 

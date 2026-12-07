@@ -1,7 +1,17 @@
-import { useState } from "react";
+import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { API } from "../config.js";
 import { setJeton } from "../auth.js";
+
+interface ConnexionProps {
+    onLogin: () => void;
+}
+
+interface ReponseConnexion {
+    token: string;
+    nom: string;
+    prenom: string;
+}
 
 // Palette : Lin #F7F4EF, Crème #EBE5DC, Charbon #2B2A29, Terracotta #C86D51, Vert sauge #7A8B7A
 const labelClasse = "block text-sm font-medium text-[#2B2A29]";
@@ -10,14 +20,14 @@ const champClasse =
 const boutonClasse =
     "inline-flex w-full items-center justify-center rounded-md bg-[#C86D51] px-5 py-2.5 text-sm font-medium text-[#2B2A29] shadow-sm transition-colors hover:bg-[#d98163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE5DC] disabled:opacity-60";
 
-export default function Connexion({ onLogin }) {
+export default function Connexion({ onLogin }: ConnexionProps) {
     const [email, setEmail] = useState("");
     const [motDePasseClaire, setMotDePasse] = useState("");
     const [chargement, setChargement] = useState(false);
-    const [erreur, setErreur] = useState(null);
+    const [erreur, setErreur] = useState<string | null>(null);
     const navigate = useNavigate();
 
-    async function connecter(e) {
+    async function connecter(e: FormEvent<HTMLFormElement>): Promise<void> {
         e.preventDefault();
         setErreur(null);
         setChargement(true);
@@ -38,7 +48,7 @@ export default function Connexion({ onLogin }) {
                 return;
             }
 
-            const donnee = await reponse.json();
+            const donnee: ReponseConnexion = await reponse.json();
             const { token, nom, prenom } = donnee
 
             setJeton(token);
