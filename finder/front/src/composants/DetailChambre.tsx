@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { Chambre } from "../types";
+import  connecte  from "../App"
 
 export default function DetailChambre({
   chambre,

@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, useEffect  } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { API } from "../config.js";
 import { getJeton, supprimerJeton } from "../auth.js";
+import type { Reservation, Chambre } from "../types.js";
 
 // Palette : Lin #F7F4EF, Crème #EBE5DC, Charbon #2B2A29, Terracotta #C86D51, Vert sauge #7A8B7A
 const labelClasse = "block text-sm font-medium text-[#2B2A29]";
@@ -10,36 +11,41 @@ const champClasse =
 const boutonClasse =
     "inline-flex w-full items-center justify-center rounded-md bg-[#C86D51] px-5 py-2.5 text-sm font-medium text-[#2B2A29] shadow-sm transition-colors hover:bg-[#d98163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE5DC] disabled:opacity-60";
 
-interface Reservation {
-    chambreId: number;
-    dateArrivee: string;
-    dateDepart: string;
-    nbPersonnes: number;
-    demandeSpeciale?: string;
-}
-
 interface ReservationResponse {
     erreur?: string;
 }
 
 export default function Reservation() {
-    const { chambreId,  } = useParams(); // route : /reservation/:chambreId
+    const { chambreId } = useParams(); // route : /reservation/:chambreId
     const navigate = useNavigate();
 
     const [dateArrivee, setDateArrivee] = useState("");
     const [dateDepart, setDateDepart] = useState("");
     const [nbPersonnes, setNbPersonnes] = useState(1);
     const [demandeSpeciale, setDemandeSpeciale] = useState("");
+    const [chambre, setChambre] = useState<Chambre | null>(null);
     const [chargement, setChargement] = useState(false);
     const [erreur, setErreur] = useState<string | null>(null);
+
+    useEffect(() => {
+        fetch(`${API}/chambres/${chambreId}`)
+        .then((r) => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            return r.json();
+        })
+        .then((data: Chambre) => setChambre(data))
+        .catch(() => setErreur('Impossible de charger la chambre.'))
+        .finally(() => setChargement(false));
+    }, [chambreId]);
 
     async function reserver(e: FormEvent<HTMLFormElement>): Promise<void> {
         e.preventDefault();
         setErreur(null);
 
         const jeton = getJeton();
+
         if (!jeton) {
-            navigate("/connexion"); // adapte à ta route de login
+            navigate("/connexion");
             return;
         }
 
@@ -99,7 +105,7 @@ export default function Reservation() {
                         id="dateArrivee"
                         type="date"
                         required
-                        min={new Date().toLocaleDateString("sv-SE")}
+                        min={new Date().toLocaleDateString("sv-SE")} 
                         value={dateArrivee}
                         onChange={(e) => setDateArrivee(e.target.value)}
                         className={champClasse}
@@ -125,6 +131,7 @@ export default function Reservation() {
                         id="nbPersonnes"
                         type="number"
                         min="1"
+                        max={chambre?.capacite}
                         required
                         value={nbPersonnes}
                         onChange={(e) => setNbPersonnes(Number(e.target.value))}

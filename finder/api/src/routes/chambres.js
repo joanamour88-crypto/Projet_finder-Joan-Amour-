@@ -103,6 +103,21 @@ router.get('/', validerQuery(schemaGetChambre), async (req, res) => {
     
 });
 
+router.get('/:id', async (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+        return res.status(400).json({ error: "L'ID fourni est invalide" });
+    }
+    const chambre = await prisma.chambres.findUnique({
+        where: { id: id },
+    });
+
+    if (!chambre) {
+        return res.status(404).json({ error: 'Chambre non trouvée' });
+    }
+    res.json(chambre);
+});
+
 //-- Post --//
 
 /**

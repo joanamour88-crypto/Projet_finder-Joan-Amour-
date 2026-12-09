@@ -3,13 +3,13 @@ import NomPrenom from "./composants/NomPrenom.jsx";
 import FicheHotel from './composants/FicheHotel.jsx';
 import ListeChambre from './composants/ListeChambre.jsx';
 import DetailChambre from './composants/DetailChambre.jsx';
-import Accueil from './pages/Accueil.jsx';
-import Connexion from './pages/Connexion.jsx';
+import Accueil from './pages/Accueil';
+import Connexion from './pages/Connexion';
 import Inscription from './pages/Inscription';
-import MesReservations from './pages/MesReservations.jsx';
-import Recherche from './pages/Recherche.jsx';
-import Reservation from './pages/Reservation.jsx'
-// import RouteProtegee from './RoutesProtegee.jsx'
+import MesReservations from './pages/MesReservations';
+import Recherche from './pages/Recherche';
+import Reservation from './pages/Reservation'
+import RouteProtegee from './RoutesProtegee'
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
 import { getJeton, supprimerJeton } from "./auth.js"
 
@@ -84,8 +84,8 @@ export default function App() {
         <Route path="/inscription" element={<Inscription />} />
         <Route path="/connexion" element={<Connexion onLogin={() => setConnecte(true)} />} />
         <Route path="/recherche" element={<Recherche />} />
-        <Route path="/mesReservations" element={<MesReservations/>} />
-        <Route path="/reservation/:chambreId" element={<Reservation />} />
+        <Route path="/mesReservations" element={<RouteProtegee><MesReservations/></RouteProtegee>} />
+        <Route path="/reservation/:chambreId" element={<RouteProtegee><Reservation /></RouteProtegee>} />
         <Route path="*" element={<p>Page Introuvable</p>} />
       </Routes>
     </BrowserRouter>

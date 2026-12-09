@@ -1,9 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
+import { getJeton } from './auth';
 
-const jeton = () => localStorage.getItem('token');
-
-function RouteProtegee({ children }: { children: ReactNode }) {
-    if (!jeton()) return <Navigate to="/connexion" replace />;
-    return children;
+export default function RouteProtegee({ children }: { children: ReactNode }) {
+    return getJeton() ? children : <Navigate to="/connexion" replace />
 }
