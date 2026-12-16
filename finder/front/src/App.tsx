@@ -8,8 +8,9 @@ import Connexion from './pages/Connexion';
 import Inscription from './pages/Inscription';
 import MesReservations from './pages/MesReservations';
 import Recherche from './pages/Recherche';
-import Reservation from './pages/Reservation'
-import RouteProtegee from './RoutesProtegee'
+import Reservation from './pages/Reservation';
+import RouteProtegee from './RoutesProtegee';
+import PageIntrouvable from './pages/Page_Introuvable';
 import { BrowserRouter, Routes, Route, Link, NavLink, useNavigate } from 'react-router-dom';
 import { getJeton, supprimerJeton } from "./auth.js"
 
@@ -50,7 +51,7 @@ function BarreNav({ connecte, onLogout }: { connecte: boolean; onLogout: () => v
 
         <NavLink to="/" end className={lienClasse}>Accueil</NavLink>
         <NavLink to="/recherche" className={lienClasse}>Rechercher</NavLink>
-        <NavLink to="/mesReservations" className={lienClasse}>Mes réservations</NavLink>
+        <NavLink to="/mesReservations" className={lienClasse}>Mes Réservations</NavLink>
 
         <div className="ml-auto flex items-center gap-2">
           {connecte ? (
@@ -86,7 +87,7 @@ export default function App() {
         <Route path="/recherche" element={<Recherche />} />
         <Route path="/mesReservations" element={<RouteProtegee><MesReservations/></RouteProtegee>} />
         <Route path="/reservation/:chambreId" element={<RouteProtegee><Reservation /></RouteProtegee>} />
-        <Route path="*" element={<p>Page Introuvable</p>} />
+        <Route path="*" element={<PageIntrouvable />} />
       </Routes>
     </BrowserRouter>
   );

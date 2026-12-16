@@ -31,14 +31,21 @@ const router = Router();
 * */
 
 router.post('/register', validerBody(schemaInscription), async (req, res) => {
-    const {email, motDePasseClaire, nom, prenom, telephone, note } = req.body;
+    try{
+        const {email, motDePasseClaire, nom, prenom, telephone, note } = req.body;
     const hashMDP = await bcrypt.hash(motDePasseClaire, 10);
     await prisma.comptes.create({
         data: {email, motDePasseClaire: hashMDP,note, nom, prenom, telephone, role: "voyageur"},
         select: { id: true, email: true, nom: true, prenom: true, telephone: true , note:true},
     });
-
-    res.status(201).json({ message: 'Compte créé avec succès' });    
+    res.status(201).json({ message: 'Compte créé avec succès' });  
+    } catch (erreur) {
+        console.error('========== ERREUR LOGIN ==========');
+        console.error('Type :', erreur.name);
+        console.error('Message :', erreur.message);
+        console.error('Pile complète :', erreur.stack);
+        console.error('==================================');
+    }   
 });
 
 /**

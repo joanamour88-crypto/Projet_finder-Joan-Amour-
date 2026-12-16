@@ -1,4 +1,5 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useSearchParams } from "react-router-dom";
 import { API } from "../config.js";
 import ListeChambre from "../composants/ListeChambre.jsx";
 import FicheHotel from "../composants/FicheHotel.jsx";
@@ -15,11 +16,21 @@ interface CriteresRecherche {
 }
 
 export default function Recherche() {
-    const [recherche, setRecherche] = useState<CriteresRecherche>({hotel: '', date_debut: '', date_fin: '', capacite: '', prix_max: '', categorie: ''});
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const valides = useMemo<CriteresRecherche>(() => ({  /////// UseMemo sert a garder en "mémoire" un resultat, ici les critères
+        hotel: searchParams.get("hotel") ?? "",
+        date_debut: searchParams.get("date_debut") ?? "",
+        date_fin: searchParams.get("date_fin") ?? "",
+        capacite: searchParams.get("capacite") ?? "",
+        prix_max: searchParams.get("prix_max") ?? "",
+        categorie: searchParams.get("categorie") ?? "",
+    }), [searchParams]);
+
+    const [recherche, setRecherche] = useState<CriteresRecherche>(valides);  /// <CriteresRecherche> → interface instancier au dessus
+
     const [chambres, setChambres] = useState<Chambre[]>([]);
     const [hotel, setHotel] = useState(null);
-    const [valides, setValides] = useState<CriteresRecherche>({hotel: '', date_debut: '', date_fin: '', capacite: '', prix_max: '', categorie: ''});
-    const [version, setVersion] = useState(0);
     const [chargement, setChargement] = useState(true);
     const [erreur, setErreur] = useState<string | null>(null);
     const [selection, setSelection] = useState<Chambre | null>(null);
@@ -32,13 +43,20 @@ export default function Recherche() {
         "inline-flex items-center rounded-md bg-[#C86D51] px-5 py-2.5 text-sm font-medium text-[#2B2A29] shadow-sm transition-colors hover:bg-[#d98163] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A8B7A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#EBE5DC]";
 
     useEffect(() => {
+        setRecherche(valides);
+    }, [valides]);
+
+    useEffect(() => {
         let annule = false;
+        setChargement(true);
+        setErreur(null);
+        setSelection(null);
 
         const params = new URLSearchParams();
         for (const [cle, valeur] of Object.entries(valides)) {
             if (valeur !== '') params.set(cle, valeur);
         }
-        
+
         fetch(`${API}/chambres?${params.toString()}`)
             .then(reponse => {
                 if (!reponse.ok) { throw new Error(`Erreur HTTP ! statut : ${reponse.status}`);}
@@ -47,33 +65,34 @@ export default function Recherche() {
             .then(data => { if (!annule) {setChambres(data);}})
             .catch(() => {if (!annule) {setErreur('Service indisponible, réessayez plus tard.')};})
             .finally(() => {if (!annule) {setChargement(false);}});
-
-        if(valides.hotel){
+        
+        if (valides.hotel) {
             fetch(`${API}/hotels/${valides.hotel}`)
             .then(reponse => {
                 if (!reponse.ok) { throw new Error(`Erreur HTTP ! statut : ${reponse.status}`);}
                 return reponse.json();
             })
             .then(data => {if (!annule) setHotel(data); } )
-            .catch(() => {if (!annule) {setErreur('Service indisponible, réessayez plus tard. "hotel"')};})
+            .catch(() => {if (!annule) {setErreur('Service indisponible, réessayez plus tard.')};})
             .finally(() => {if (!annule) {setChargement(false);}});
         } else {
-            setHotel(null); // On efface la fiche si aucun hôtel n'est cherché
+            setHotel(null);
         }
-        return () => {annule = true;};
-    }, [valides, version]);
+        return () => { annule = true; };
+    }, [valides]);
+
 
     function changerRecherche(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         setRecherche({ ...recherche, [e.target.name]: e.target.value });
     }
 
-    function rechercher(e: FormEvent<HTMLFormElement>){
+    function rechercher(e: FormEvent<HTMLFormElement>) {
         e.preventDefault();
-        setChargement(true);
-        setSelection(null);
-        setErreur(null);
-        setValides(recherche);
-        setVersion(v => v + 1);
+        const params = new URLSearchParams();
+        for (const [cle, valeur] of Object.entries(recherche)) {
+            if (valeur !== '') params.set(cle, valeur); // pas de "?hotel=&capacite=" vides
+        }
+        setSearchParams(params);
     }
 
     return (
@@ -95,7 +114,7 @@ export default function Recherche() {
                 </div>
                 <div>
                     <label htmlFor="capacite" className={labelClasse}>Capacité</label>
-                    <input type="number" name="capacite" id="capacite" value={recherche.capacite} onChange={changerRecherche} className={champClasse} />
+                    <input type="number" name="capacite" id="capacite" min={0} value={recherche.capacite} onChange={changerRecherche} className={champClasse} />
                 </div>
                 <div>
                     <label htmlFor="prix_max" className={labelClasse}>Prix (maximum)</label>
